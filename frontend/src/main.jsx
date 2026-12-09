@@ -55,6 +55,13 @@ const navigation = [
       { label: 'Supplier', key: 'supplier', kind: 'future' },
     ],
   },
+  {
+    label: 'Finance',
+    key: 'finance',
+    children: [
+      { label: 'Payments', key: 'payments', kind: 'page' },
+    ],
+  },
   { label: 'Pembayaran Digital', key: 'digital-payment', kind: 'future' },
   {
     label: 'Produk & Stok',
@@ -82,6 +89,7 @@ const initialExpanded = {
   sales: true,
   production: true,
   purchases: true,
+  finance: true,
   'products-stock': true,
   others: true,
 };
@@ -283,6 +291,8 @@ function App({ user, onLogout }) {
       navigate('Packing');
     } else if (item.key === 'delivery') {
       navigate('Handover');
+    } else if (item.key === 'payments') {
+      navigate('Payments');
     }
   }
 
@@ -312,6 +322,7 @@ function App({ user, onLogout }) {
     if (item.key === 'work-orders') return isWorkOrders;
     if (item.key === 'packing') return isPacking;
     if (item.key === 'delivery') return isHandover;
+    if (item.key === 'payments') return isPayments;
     return futurePage === item.label;
   }
 

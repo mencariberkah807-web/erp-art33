@@ -24,63 +24,65 @@ import './status-badges.css';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/backend';
 
 const navigation = [
-  { label: 'Dashboard', key: 'dashboard', kind: 'page' },
-  { label: 'Customer', key: 'customers', kind: 'page' },
+  { label: 'Dashboard', key: 'dashboard', kind: 'page', permission: 'DASHBOARD_VIEW' },
+  { label: 'Customer', key: 'customers', kind: 'page', permission: 'CUSTOMER_VIEW' },
   {
     label: 'Penjualan',
     key: 'sales',
     children: [
-      { label: 'New Order', key: 'new-order', kind: 'new-order' },
-      { label: 'Invoice Uang Muka', key: 'invoice-down-payment', kind: 'future' },
-      { label: 'Invoice Penjualan', key: 'sales-invoice', kind: 'future' },
-      { label: 'Kuitansi Penjualan', key: 'sales-receipt', kind: 'future' },
-      { label: 'Surat Jalan', key: 'delivery-note', kind: 'future' },
+      { label: 'Sales Orders', key: 'sales-orders', kind: 'page', permission: 'SALES_ORDER_VIEW' },
+      { label: 'New Order', key: 'new-order', kind: 'new-order', permission: 'SALES_ORDER_CREATE' },
+      { label: 'Invoice Uang Muka', key: 'invoice-down-payment', kind: 'future', ownerOnly: true },
+      { label: 'Invoice Penjualan', key: 'sales-invoice', kind: 'future', ownerOnly: true },
+      { label: 'Kuitansi Penjualan', key: 'sales-receipt', kind: 'future', ownerOnly: true },
+      { label: 'Surat Jalan', key: 'delivery-note', kind: 'future', ownerOnly: true },
     ],
   },
   {
     label: 'Production',
     key: 'production',
     children: [
-      { label: 'Work Order', key: 'work-orders', kind: 'page' },
-      { label: 'Packing', key: 'packing', kind: 'page' },
-      { label: 'Delivery', key: 'delivery', kind: 'page' },
+      { label: 'Production Board', key: 'production-board', kind: 'page', permission: 'PRODUCTION_VIEW' },
+      { label: 'Work Order', key: 'work-orders', kind: 'page', permission: 'WORK_ORDER_VIEW' },
+      { label: 'Packing', key: 'packing', kind: 'page', permission: 'PACKING_VIEW' },
+      { label: 'Delivery', key: 'delivery', kind: 'page', permission: 'HANDOVER_VIEW' },
     ],
   },
   {
     label: 'Pembelian',
     key: 'purchases',
     children: [
-      { label: 'Purchase Order', key: 'purchase-order', kind: 'future' },
-      { label: 'Penerimaan Barang', key: 'goods-receipt', kind: 'future' },
-      { label: 'Supplier', key: 'supplier', kind: 'future' },
+      { label: 'Purchase Order', key: 'purchase-order', kind: 'future', ownerOnly: true },
+      { label: 'Penerimaan Barang', key: 'goods-receipt', kind: 'future', ownerOnly: true },
+      { label: 'Supplier', key: 'supplier', kind: 'future', ownerOnly: true },
     ],
   },
   {
     label: 'Finance',
     key: 'finance',
     children: [
-      { label: 'Payments', key: 'payments', kind: 'page' },
+      { label: 'Payments', key: 'payments', kind: 'page', permission: 'PAYMENT_VIEW' },
     ],
   },
-  { label: 'Pembayaran Digital', key: 'digital-payment', kind: 'future' },
+  { label: 'Pembayaran Digital', key: 'digital-payment', kind: 'future', ownerOnly: true },
   {
     label: 'Produk & Stok',
     key: 'products-stock',
     children: [
-      { label: 'Produk', key: 'products', kind: 'page' },
-      { label: 'Stok', key: 'stock', kind: 'future' },
-      { label: 'Stock Adjustment', key: 'stock-adjustment', kind: 'future' },
+      { label: 'Produk', key: 'products', kind: 'page', permission: 'PRODUCT_VIEW' },
+      { label: 'Stok', key: 'stock', kind: 'future', ownerOnly: true },
+      { label: 'Stock Adjustment', key: 'stock-adjustment', kind: 'future', ownerOnly: true },
     ],
   },
   {
     label: 'Lainnya',
     key: 'others',
     children: [
-      { label: 'Biaya', key: 'expenses', kind: 'future' },
-      { label: 'Billing', key: 'billing', kind: 'future' },
-      { label: 'Keuangan', key: 'finance', kind: 'future' },
-      { label: 'Akunting', key: 'accounting', kind: 'future' },
-      { label: 'Laporan', key: 'reports', kind: 'future' },
+      { label: 'Biaya', key: 'expenses', kind: 'future', ownerOnly: true },
+      { label: 'Billing', key: 'billing', kind: 'future', ownerOnly: true },
+      { label: 'Keuangan', key: 'finance', kind: 'future', ownerOnly: true },
+      { label: 'Akunting', key: 'accounting', kind: 'future', ownerOnly: true },
+      { label: 'Laporan', key: 'reports', kind: 'future', ownerOnly: true },
     ],
   },
 ];
@@ -264,6 +266,13 @@ function App({ user, onLogout }) {
     }
   }
 
+  const userPermissions = new Set((user?.permissions || []).map((permission) => permission.code));
+  const isOwner = (user?.roles || []).some((role) => role.code === 'OWNER');
+  function canSeeNavigation(item) {
+    if (item.ownerOnly) return isOwner;
+    return !item.permission || isOwner || userPermissions.has(item.permission);
+  }
+
   function handleNavigation(item) {
     if (item.kind === 'future') {
       setFuturePage(item.label);
@@ -281,6 +290,10 @@ function App({ user, onLogout }) {
 
     if (item.key === 'dashboard') {
       navigate('Dashboard');
+    } else if (item.key === 'sales-orders') {
+      navigate('Sales Orders');
+    } else if (item.key === 'production-board') {
+      navigate('Production');
     } else if (item.key === 'customers') {
       navigate('Customers');
     } else if (item.key === 'products') {
@@ -317,8 +330,10 @@ function App({ user, onLogout }) {
 
   function isItemActive(item) {
     if (item.kind === 'new-order') return isSalesOrders && salesView === 'new';
+    if (item.key === 'sales-orders') return isSalesOrders && salesView === 'list';
     if (item.key === 'customers') return isCustomers;
     if (item.key === 'products') return isProducts;
+    if (item.key === 'production-board') return isProduction;
     if (item.key === 'work-orders') return isWorkOrders;
     if (item.key === 'packing') return isPacking;
     if (item.key === 'delivery') return isHandover;
@@ -345,6 +360,7 @@ function App({ user, onLogout }) {
         <nav className="sidebar-nav" aria-label="Main navigation">
           {navigation.map((item) => {
             if (!item.children) {
+              if (!canSeeNavigation(item)) return null;
               return (
                 <button
                   className={`nav-item nav-item-root ${isItemActive(item) ? 'active' : ''}`}
@@ -358,8 +374,10 @@ function App({ user, onLogout }) {
               );
             }
 
+            const visibleChildren = item.children.filter(canSeeNavigation);
+            if (visibleChildren.length === 0) return null;
             const isExpanded = expanded[item.key] !== false;
-            const hasActiveChild = item.children.some(isItemActive);
+            const hasActiveChild = visibleChildren.some(isItemActive);
 
             return (
               <div className={`nav-section ${hasActiveChild ? 'has-active' : ''}`} key={item.key}>
@@ -376,7 +394,7 @@ function App({ user, onLogout }) {
 
                 {isExpanded && (
                   <div className="nav-children">
-                    {item.children.map((child) => (
+                    {visibleChildren.map((child) => (
                       <button
                         className={`nav-item nav-child ${isItemActive(child) ? 'active' : ''}`}
                         key={child.key}

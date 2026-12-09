@@ -51,7 +51,7 @@ export default function PaymentsPage() {
   function openPayment(row) {
     setActionError('');
     setSelected(row);
-    setForm({ amount: '', paymentMethod: 'TRANSFER', paymentDate: new Date().toISOString().slice(0, 10), referenceNumber: '', notes: '' });
+    setForm({ amount: '', paymentMethod: 'Transfer', paymentDate: new Date().toISOString().slice(0, 10), referenceNumber: '', notes: '' });
   }
 
   async function addPayment() {

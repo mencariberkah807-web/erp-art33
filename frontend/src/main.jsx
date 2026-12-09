@@ -333,6 +333,7 @@ function App({ user, onLogout }) {
     if (item.key === 'sales-orders') return isSalesOrders && salesView === 'list';
     if (item.key === 'customers') return isCustomers;
     if (item.key === 'products') return isProducts;
+    if (item.key === 'production-board') return isProduction;
     if (item.key === 'work-orders') return isWorkOrders;
     if (item.key === 'packing') return isPacking;
     if (item.key === 'delivery') return isHandover;
